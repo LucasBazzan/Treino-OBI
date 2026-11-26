@@ -1,0 +1,36 @@
+
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compilar projeto C/C++",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ext='${fileExtname}'; $isC=($ext -eq '.c'); if (-not $isC -and $ext -notin @('.cpp','.cc','.cxx')) { throw 'Abra um arquivo C ou C++ antes de executar'; }; $compiler=if($isC){'C:/msys64/ucrt64/bin/gcc.exe'}else{'C:/msys64/ucrt64/bin/g++.exe'}; $std=if($isC){'-std=c17'}else{'-std=c++17'}; $extensions=if($isC){@('.c')}else{@('.cpp','.cc','.cxx')}; $files=@(Get-ChildItem -LiteralPath '${workspaceFolder}' -File -Recurse | Where-Object { $extensions -contains $_.Extension } | ForEach-Object { $_.FullName }); if($files.Count -eq 0){throw 'Nenhum arquivo fonte encontrado'}; New-Item -ItemType Directory -Force -Path '${workspaceFolder}/build' | Out-Null; & $compiler $std '-Wall' '-Wextra' '-g' @files '-o' '${workspaceFolder}/build/program.exe'; exit $LASTEXITCODE"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": ["$gcc"],
+      "group": "build"
+    },
+    {
+      "label": "Compilar arquivo C/C++ atual",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ext='${fileExtname}'; if($ext -eq '.c'){$compiler='C:/msys64/ucrt64/bin/gcc.exe'; $std='-std=c17'}elseif($ext -in @('.cpp','.cc','.cxx')){$compiler='C:/msys64/ucrt64/bin/g++.exe'; $std='-std=c++17'}else{throw 'Abra um arquivo C ou C++ antes de executar'}; New-Item -ItemType Directory -Force -Path '${workspaceFolder}/build' | Out-Null; & $compiler $std '-Wall' '-Wextra' '-g' '${file}' '-o' '${workspaceFolder}/build/program.exe'; exit $LASTEXITCODE"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": ["$gcc"],
+      "group": "build"
+    }
+  ]
+}
